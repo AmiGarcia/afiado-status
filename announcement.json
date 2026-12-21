@@ -1,19 +1,17 @@
 {
   "schema": 1,
-  "mode": "custom",
+  "mode": "auto",
   "title": {
-    "pt-BR": "Teste da Central de Status",
-    "en": "Status centre test"
+    "pt-BR": "",
+    "en": ""
   },
   "message": {
-    "pt-BR": "Publicação de teste antes do beta.",
-    "en": "Test publication before the beta."
+    "pt-BR": "",
+    "en": ""
   },
-  "homeBanner": true,
+  "homeBanner": false,
   "autoHomeBanner": true,
-  "maintenance": [
-    "club"
-  ],
+  "maintenance": [],
   "expiresAt": null,
-  "updatedAt": "2026-12-21T23:38:14.462Z"
+  "updatedAt": "2026-12-21T23:46:16.551Z"
 }
