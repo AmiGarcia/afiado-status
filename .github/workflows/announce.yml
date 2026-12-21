@@ -1,0 +1,46 @@
+name: announce
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  announce:
+    if: github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner && startsWith(github.event.issue.title, '[comunicado]') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and save
+        id: save
+        run: |
+          node announce.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "announcement (#${{ github.event.issue.number }})" announcement.json
+          git push -q
+      - name: Publish now
+        env:
+          STATUS_API_URL: ${{ secrets.STATUS_API_URL }}
+          STATUS_AUTH_URL: ${{ secrets.STATUS_AUTH_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash publish.sh
+      - name: Report back
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            gh issue close "$NUMBER" --comment "Publicado."
+          else
+            gh issue comment "$NUMBER" --body "Não publicado: confira o JSON e edite a issue para tentar de novo (detalhes na aba Actions)."
+          fi

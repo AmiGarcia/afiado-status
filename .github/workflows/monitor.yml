@@ -1,0 +1,36 @@
+name: monitor
+on:
+  schedule:
+    - cron: "3-59/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - name: Probe and publish
+        env:
+          STATUS_API_URL: ${{ secrets.STATUS_API_URL }}
+          STATUS_AUTH_URL: ${{ secrets.STATUS_AUTH_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash publish.sh
+      # GitHub pauses the schedule of a repository without activity for 60 days.
+      - name: Keep the schedule alive
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 3888000 ]; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q --allow-empty -m "keepalive"
+            git push -q
+          fi

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "mode": "auto",
+  "title": { "pt-BR": "", "en": "" },
+  "message": { "pt-BR": "", "en": "" },
+  "homeBanner": false,
+  "autoHomeBanner": true,
+  "maintenance": [],
+  "expiresAt": null,
+  "updatedAt": null
+}
