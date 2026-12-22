@@ -3,7 +3,18 @@
 set -euo pipefail
 work="$(mktemp -d)"
 git fetch -q --depth=1 origin data 2>/dev/null && git show FETCH_HEAD:status.json > "$work/status.json" || true
-node monitor.mjs announcement.json "$work/status.json"
+# The announcement may change while this run is probing: publish only what is current on main.
+for _ in 1 2 3; do
+  git pull -q --ff-only origin main
+  head="$(git rev-parse HEAD)"
+  code=0
+  node monitor.mjs announcement.json "$work/status.json" || code=$?
+  # 3 = another timer published moments ago: nothing to do.
+  if [ "$code" = 3 ]; then exit 0; fi
+  [ "$code" = 0 ] || exit "$code"
+  [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$head" ] && break
+  SKIP_IF_FRESH=false
+done
 cd "$work"
 git init -q -b data
 git config user.name "github-actions[bot]"

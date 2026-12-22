@@ -1,6 +1,6 @@
 // Probes the services and writes status.json. Targets come from repository secrets and are never printed.
 import { readFileSync, writeFileSync } from "node:fs";
-import { DEFAULT_ANNOUNCEMENT, buildStatus, parseAnnouncement } from "./lib.mjs";
+import { DEFAULT_ANNOUNCEMENT, buildStatus, isFresh, parseAnnouncement } from "./lib.mjs";
 
 const ATTEMPTS = 3;
 const TIMEOUT_MS = 10_000;
@@ -49,6 +49,12 @@ const readJson = (path) => {
 
 if (process.argv[1]?.endsWith("monitor.mjs")) {
   const [announcementPath = "announcement.json", outputPath = "status.json"] = process.argv.slice(2);
+  const previous = readJson(outputPath);
+  // Timed runs only: a hand edit or an announcement always publishes.
+  if (process.env.SKIP_IF_FRESH === "true" && isFresh(previous)) {
+    console.log(`skipped: published at ${previous.generatedAt}`);
+    process.exit(3);
+  }
   let announcement = DEFAULT_ANNOUNCEMENT;
   const written = readJson(announcementPath);
   try {
@@ -56,7 +62,7 @@ if (process.argv[1]?.endsWith("monitor.mjs")) {
   } catch (error) {
     console.log(`::warning::announcement.json ignored: ${error.message}`);
   }
-  const status = buildStatus({ probes: await collect(process.env), announcement, previous: readJson(outputPath) });
+  const status = buildStatus({ probes: await collect(process.env), announcement, previous });
   writeFileSync(outputPath, `${JSON.stringify(status, null, 2)}\n`);
   console.log(`overall=${status.overall} ${Object.entries(status.services).map(([id, s]) => `${id}=${s.status}`).join(" ")}`);
 }

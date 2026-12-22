@@ -8,7 +8,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: publish
+  # Separate from "announce": GitHub keeps only one pending run per group, so a timer must never replace a publication.
+  group: monitor
   cancel-in-progress: false
 jobs:
   monitor:
@@ -25,6 +26,7 @@ jobs:
           STATUS_API_URL: ${{ secrets.STATUS_API_URL }}
           STATUS_AUTH_URL: ${{ secrets.STATUS_AUTH_URL }}
           GITHUB_TOKEN: ${{ github.token }}
+          SKIP_IF_FRESH: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         run: bash publish.sh
       # GitHub pauses the schedule of a repository without activity for 60 days.
       - name: Keep the schedule alive

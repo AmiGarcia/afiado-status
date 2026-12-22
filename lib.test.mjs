@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_ANNOUNCEMENT, buildStatus, parseAnnouncement } from "./lib.mjs";
+import { DEFAULT_ANNOUNCEMENT, buildStatus, isFresh, parseAnnouncement } from "./lib.mjs";
 import { fromIssue } from "./announce.mjs";
 
 const up = { ok: true, ms: 120, attempts: 1 };
@@ -42,4 +42,12 @@ test("announcements are validated, trimmed and parsed from the issue body", () =
   const parsed = fromIssue("texto\n```json\n" + JSON.stringify({ ...custom, title: { "pt-BR": "a".repeat(200) } }) + "\n```");
   assert.equal(parsed.title["pt-BR"].length, 80);
   assert.ok(parsed.updatedAt);
+});
+
+test("a publication of a few minutes ago is not redone; an old or missing one is", () => {
+  const now = Date.parse("2026-01-01T00:10:00Z");
+  assert.equal(isFresh({ generatedAt: "2026-01-01T00:08:00Z" }, now), true);
+  assert.equal(isFresh({ generatedAt: "2026-01-01T00:05:00Z" }, now), false);
+  assert.equal(isFresh({ generatedAt: "2026-01-01T01:00:00Z" }, now), false);
+  assert.equal(isFresh(null, now), false);
 });

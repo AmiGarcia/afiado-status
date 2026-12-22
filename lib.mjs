@@ -4,6 +4,13 @@
 export const SERVICES = ["game", "matchmaking", "account", "catalog", "club"];
 export const SLOW_MS = 4000;
 export const LIMITS = { title: 80, message: 500 };
+/** Two timers (GitHub schedule and the contingency trigger) may fire close together: a publication newer than this is not redone. */
+export const FRESH_MS = 4 * 60_000;
+
+export const isFresh = (previous, now = Date.now()) => {
+  const age = now - Date.parse(previous?.generatedAt ?? "");
+  return age >= 0 && age < FRESH_MS;
+};
 
 const ISO = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value));
 
