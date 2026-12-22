@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "mode": "custom",
+  "mode": "auto",
   "title": {
-    "pt-BR": "Teste da Central de Status",
+    "pt-BR": "",
     "en": ""
   },
   "message": {
-    "pt-BR": "Segunda publicação de teste.",
+    "pt-BR": "",
     "en": ""
   },
   "homeBanner": false,
   "autoHomeBanner": true,
   "maintenance": [],
   "expiresAt": null,
-  "updatedAt": "2026-12-22T00:27:29.572Z"
+  "updatedAt": "2026-12-22T00:28:56.352Z"
 }
