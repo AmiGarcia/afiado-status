@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-26T16:06:21.656Z",
+  "overall": "outage",
+  "services": {
+    "game": {
+      "status": "down",
+      "since": "2026-12-26T16:06:21.656Z"
+    },
+    "matchmaking": {
+      "status": "down",
+      "since": "2026-12-26T16:06:21.656Z"
+    },
+    "account": {
+      "status": "operational",
+      "since": "2026-12-26T13:20:15.177Z"
+    },
+    "catalog": {
+      "status": "down",
+      "since": "2026-12-26T16:06:21.656Z"
+    },
+    "club": {
+      "status": "down",
+      "since": "2026-12-26T16:06:21.656Z"
+    }
+  },
+  "notice": {
+    "source": "auto",
+    "title": {
+      "pt-BR": "Serviço indisponível",
+      "en": "Service unavailable"
+    },
+    "message": {
+      "pt-BR": "O AFIADO está indisponível no momento. Estamos trabalhando para restabelecer os serviços. Agradecemos a compreensão!",
+      "en": "AFIADO is unavailable right now. We are working to bring it back. Thank you for your patience!"
+    },
+    "homeBanner": true,
+    "expiresAt": null
+  }
+}
